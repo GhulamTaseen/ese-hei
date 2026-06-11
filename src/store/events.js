@@ -8,13 +8,17 @@ const { reducer, actions } = createSlice({
   reducers: {
     add(state, action) {
       state.items.unshift(...action.payload);
-      state.items.splice(50);
     },
     delete(state, action) {
       state.items = state.items.filter((item) => item.id !== action.payload.id);
     },
     deleteAll(state) {
       state.items = [];
+    },
+    addAll(state, action) {
+      action.payload.forEach((event) => {
+        state.items.unshift(event);
+      });
     },
   },
 });

@@ -1,69 +1,59 @@
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch, useSelector, connect } from 'react-redux';
+
 import {
-  geofencesActions,
-  groupsActions,
-  driversActions,
-  maintenancesActions,
-  calendarsActions,
+  geofencesActions, groupsActions, driversActions, maintenancesActions,
 } from './store';
-import { useAsyncTask } from './reactHelper';
-import fetchOrThrow from './common/util/fetchOrThrow';
+import { useEffectAsync } from './reactHelper';
 
 const CachingController = () => {
   const authenticated = useSelector((state) => !!state.session.user);
   const dispatch = useDispatch();
 
-  useAsyncTask(
-    async ({ signal }) => {
-      if (authenticated) {
-        const response = await fetchOrThrow('/api/geofences', { signal });
-        dispatch(geofencesActions.refresh(await response.json()));
+  useEffectAsync(async () => {
+    if (authenticated) {
+      const response = await fetch('/api/geofences');
+      if (response.ok) {
+        dispatch(geofencesActions.update(await response.json()));
+      } else {
+        throw Error(await response.text());
       }
-    },
-    [authenticated, dispatch],
-  );
+    }
+  }, [authenticated]);
 
-  useAsyncTask(
-    async ({ signal }) => {
-      if (authenticated) {
-        const response = await fetchOrThrow('/api/groups', { signal });
-        dispatch(groupsActions.refresh(await response.json()));
+  useEffectAsync(async () => {
+    if (authenticated) {
+      const response = await fetch('/api/groups');
+      if (response.ok) {
+        dispatch(groupsActions.update(await response.json()));
+      } else {
+        throw Error(await response.text());
       }
-    },
-    [authenticated, dispatch],
-  );
+    }
+  }, [authenticated]);
 
-  useAsyncTask(
-    async ({ signal }) => {
-      if (authenticated) {
-        const response = await fetchOrThrow('/api/drivers', { signal });
-        dispatch(driversActions.refresh(await response.json()));
+  useEffectAsync(async () => {
+    if (authenticated) {
+      const response = await fetch('/api/drivers');
+      if (response.ok) {
+        dispatch(driversActions.update(await response.json()));
+      } else {
+        throw Error(await response.text());
       }
-    },
-    [authenticated, dispatch],
-  );
+    }
+  }, [authenticated]);
 
-  useAsyncTask(
-    async ({ signal }) => {
-      if (authenticated) {
-        const response = await fetchOrThrow('/api/maintenance', { signal });
-        dispatch(maintenancesActions.refresh(await response.json()));
+  useEffectAsync(async () => {
+    if (authenticated) {
+      const response = await fetch('/api/maintenance');
+      if (response.ok) {
+        dispatch(maintenancesActions.update(await response.json()));
+      } else {
+        throw Error(await response.text());
       }
-    },
-    [authenticated, dispatch],
-  );
-
-  useAsyncTask(
-    async ({ signal }) => {
-      if (authenticated) {
-        const response = await fetchOrThrow('/api/calendars', { signal });
-        dispatch(calendarsActions.refresh(await response.json()));
-      }
-    },
-    [authenticated, dispatch],
-  );
+    }
+  }, [authenticated]);
 
   return null;
 };
 
-export default CachingController;
+export default connect()(CachingController);

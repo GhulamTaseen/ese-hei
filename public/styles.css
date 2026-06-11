@@ -7,21 +7,13 @@ body {
   padding: 0;
 }
 
-@media (prefers-color-scheme: dark) {
-  body {
-    background: black;
-  }
+canvas {
+  outline: none;
+  -webkit-tap-highlight-color: rgba(255, 255, 255, 0);
 }
 
 .root {
   display: flex;
   flex-direction: column;
   height: 100%;
-}
-
-@media print {
-  * {
-    height: auto !important;
-    overflow: visible !important;
-  }
 }

@@ -1,8 +1,7 @@
 import { useId, useEffect } from 'react';
-import turfCircle from '@turf/circle';
-import { useTheme } from '@mui/material/styles';
+import circle from '@turf/circle';
+import { useTheme } from '@mui/styles';
 import { map } from '../core/MapView';
-import { toMapCoordinates } from '../core/mapUtil';
 
 const MapAccuracy = ({ positions }) => {
   const id = useId();
@@ -21,10 +20,13 @@ const MapAccuracy = ({ positions }) => {
       source: id,
       id,
       type: 'fill',
-      filter: ['all', ['==', '$type', 'Polygon']],
+      filter: [
+        'all',
+        ['==', '$type', 'Polygon'],
+      ],
       paint: {
-        'fill-color': theme.palette.geometry.main,
-        'fill-outline-color': theme.palette.geometry.main,
+        'fill-color': theme.palette.colors.geometry,
+        'fill-outline-color': theme.palette.colors.geometry,
         'fill-opacity': 0.25,
       },
     });
@@ -37,21 +39,17 @@ const MapAccuracy = ({ positions }) => {
         map.removeSource(id);
       }
     };
-  }, [id, theme.palette.geometry.main]);
+  }, []);
 
   useEffect(() => {
-    map.getSource(id)?.setData({
+    const data = {
       type: 'FeatureCollection',
       features: positions
         .filter((position) => position.accuracy > 0)
-        .map((position) =>
-          turfCircle(
-            toMapCoordinates(position.longitude, position.latitude),
-            position.accuracy * 0.001,
-          ),
-        ),
-    });
-  }, [positions, id]);
+        .map((position) => circle([position.longitude, position.latitude], position.accuracy * 0.001)),
+    };
+    map.getSource(id).setData(data);
+  }, [positions]);
 
   return null;
 };

@@ -1,3 +1,5 @@
+import { grey } from '@mui/material/colors';
+
 export default {
   MuiUseMediaQuery: {
     defaultProps: {
@@ -6,9 +8,9 @@ export default {
   },
   MuiOutlinedInput: {
     styleOverrides: {
-      root: ({ theme }) => ({
-        backgroundColor: theme.palette.background.default,
-      }),
+      root: {
+        backgroundColor: grey[50],
+      },
     },
   },
   MuiButton: {
@@ -29,21 +31,6 @@ export default {
         vertical: 'bottom',
         horizontal: 'center',
       },
-    },
-  },
-  MuiTooltip: {
-    defaultProps: {
-      enterDelay: 500,
-      enterNextDelay: 500,
-    },
-  },
-  MuiTableCell: {
-    styleOverrides: {
-      root: ({ theme }) => ({
-        '@media print': {
-          color: theme.palette.alwaysDark.main,
-        },
-      }),
     },
   },
 };

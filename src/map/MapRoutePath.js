@@ -1,10 +1,7 @@
-import { useTheme } from '@mui/material/styles';
+import { useTheme } from '@mui/styles';
 import { useId, useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import { map } from './core/MapView';
-import getSpeedColor from '../common/util/colors';
-import { useAttributePreference } from '../common/util/preferences';
-import { toMapCoordinates } from './core/mapUtil';
 
 const MapRoutePath = ({ positions }) => {
   const id = useId();
@@ -12,7 +9,7 @@ const MapRoutePath = ({ positions }) => {
   const theme = useTheme();
 
   const reportColor = useSelector((state) => {
-    const position = positions?.find(() => true);
+    const position = positions.find(() => true);
     if (position) {
       const attributes = state.devices.items[position.deviceId]?.attributes;
       if (attributes) {
@@ -22,11 +19,8 @@ const MapRoutePath = ({ positions }) => {
         }
       }
     }
-    return null;
+    return theme.palette.colors.geometry;
   });
-
-  const mapLineWidth = useAttributePreference('mapLineWidth', 2);
-  const mapLineOpacity = useAttributePreference('mapLineOpacity', 1);
 
   useEffect(() => {
     map.addSource(id, {
@@ -41,7 +35,7 @@ const MapRoutePath = ({ positions }) => {
     });
     map.addLayer({
       source: id,
-      id: `${id}-line`,
+      id,
       type: 'line',
       layout: {
         'line-join': 'round',
@@ -49,47 +43,33 @@ const MapRoutePath = ({ positions }) => {
       },
       paint: {
         'line-color': ['get', 'color'],
-        'line-width': ['get', 'width'],
-        'line-opacity': ['get', 'opacity'],
+        'line-width': 2,
       },
     });
 
     return () => {
-      if (map.getLayer(`${id}-line`)) {
-        map.removeLayer(`${id}-line`);
+      if (map.getLayer(id)) {
+        map.removeLayer(id);
       }
       if (map.getSource(id)) {
         map.removeSource(id);
       }
     };
-  }, [id]);
+  }, []);
 
   useEffect(() => {
-    const minSpeed = positions.map((p) => p.speed).reduce((a, b) => Math.min(a, b), Infinity);
-    const maxSpeed = positions.map((p) => p.speed).reduce((a, b) => Math.max(a, b), -Infinity);
-    const features = [];
-    for (let i = 0; i < positions.length - 1; i += 1) {
-      features.push({
-        type: 'Feature',
-        geometry: {
-          type: 'LineString',
-          coordinates: [
-            toMapCoordinates(positions[i].longitude, positions[i].latitude),
-            toMapCoordinates(positions[i + 1].longitude, positions[i + 1].latitude),
-          ],
-        },
-        properties: {
-          color: reportColor || getSpeedColor(positions[i + 1].speed, minSpeed, maxSpeed),
-          width: mapLineWidth,
-          opacity: mapLineOpacity,
-        },
-      });
-    }
-    map.getSource(id)?.setData({
-      type: 'FeatureCollection',
-      features,
+    const coordinates = positions.map((item) => [item.longitude, item.latitude]);
+    map.getSource(id).setData({
+      type: 'Feature',
+      geometry: {
+        type: 'LineString',
+        coordinates,
+      },
+      properties: {
+        color: reportColor,
+      },
     });
-  }, [theme, positions, reportColor, mapLineWidth, mapLineOpacity, id]);
+  }, [theme, positions, reportColor]);
 
   return null;
 };

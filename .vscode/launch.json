@@ -2,18 +2,14 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "npm start",
+      "name": "Chrome",
+      "type": "chrome",
       "request": "launch",
-      "runtimeArgs": ["start"],
-      "runtimeExecutable": "npm",
-      "type": "node"
-    },
-    {
-      "name": "npm run build",
-      "request": "launch",
-      "runtimeArgs": ["run", "build"],
-      "runtimeExecutable": "npm",
-      "type": "node"
+      "url": "http://localhost:3000",
+      "webRoot": "${workspaceFolder}/src",
+      "sourceMapPathOverrides": {
+        "webpack:///src/*": "${webRoot}/*"
+      }
     }
   ]
 }

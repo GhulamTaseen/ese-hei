@@ -1,27 +1,30 @@
-import { grey, green, indigo } from '@mui/material/colors';
+import {
+  amber, grey, green, indigo, red, common,
+} from '@mui/material/colors';
 
-const validatedColor = (color) => (/^#([0-9A-Fa-f]{3}){1,2}$/.test(color) ? color : null);
+const colors = {
+  white: common.white,
+  background: grey[50],
+  primary: indigo[900],
+  secondary: green[500],
+  positive: green[500],
+  medium: amber[700],
+  negative: red[500],
+  neutral: grey[500],
+  geometry: '#3bb2d0',
+  blue: '#2196f3',
+};
 
-export default (server, darkMode) => ({
-  mode: darkMode ? 'dark' : 'light',
+export default {
   background: {
-    default: darkMode ? grey[900] : grey[50],
+    default: colors.background,
   },
   primary: {
-    main:
-      validatedColor(server?.attributes?.colorPrimary) || (darkMode ? indigo[200] : indigo[900]),
+    main: colors.primary,
   },
   secondary: {
-    main:
-      validatedColor(server?.attributes?.colorSecondary) || (darkMode ? green[200] : green[800]),
+    main: colors.secondary,
+    contrastText: colors.white,
   },
-  neutral: {
-    main: grey[500],
-  },
-  geometry: {
-    main: '#3bb2d0',
-  },
-  alwaysDark: {
-    main: grey[900],
-  },
-});
+  colors,
+};

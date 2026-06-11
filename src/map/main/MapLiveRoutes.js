@@ -1,11 +1,10 @@
 import { useId, useEffect } from 'react';
 import { useSelector } from 'react-redux';
-import { useTheme } from '@mui/material/styles';
+import { useTheme } from '@mui/styles';
 import { map } from '../core/MapView';
 import { useAttributePreference } from '../../common/util/preferences';
-import { toMapCoordinates } from '../core/mapUtil';
 
-const MapLiveRoutes = ({ deviceIds }) => {
+const MapLiveRoutes = () => {
   const id = useId();
 
   const theme = useTheme();
@@ -16,9 +15,6 @@ const MapLiveRoutes = ({ deviceIds }) => {
   const selectedDeviceId = useSelector((state) => state.devices.selectedId);
 
   const history = useSelector((state) => state.session.history);
-
-  const mapLineWidth = useAttributePreference('mapLineWidth', 2);
-  const mapLineOpacity = useAttributePreference('mapLineOpacity', 1);
 
   useEffect(() => {
     if (type !== 'none') {
@@ -42,8 +38,7 @@ const MapLiveRoutes = ({ deviceIds }) => {
         },
         paint: {
           'line-color': ['get', 'color'],
-          'line-width': ['get', 'width'],
-          'line-opacity': ['get', 'opacity'],
+          'line-width': 2,
         },
       });
 
@@ -57,45 +52,30 @@ const MapLiveRoutes = ({ deviceIds }) => {
       };
     }
     return () => {};
-  }, [type, id]);
+  }, [type]);
 
   useEffect(() => {
     if (type !== 'none') {
-      const visibleIds = deviceIds
+      const deviceIds = Object.values(devices)
+        .map((device) => device.id)
         .filter((id) => (type === 'selected' ? id === selectedDeviceId : true))
-        .filter((id) => history.hasOwnProperty(id))
-        .filter((id) => devices[id]);
+        .filter((id) => history.hasOwnProperty(id));
 
-      map.getSource(id)?.setData({
+      map.getSource(id).setData({
         type: 'FeatureCollection',
-        features: visibleIds.map((deviceId) => ({
+        features: deviceIds.map((deviceId) => ({
           type: 'Feature',
           geometry: {
             type: 'LineString',
-            coordinates: history[deviceId].map(([longitude, latitude]) =>
-              toMapCoordinates(longitude, latitude),
-            ),
+            coordinates: history[deviceId],
           },
           properties: {
-            color:
-              devices[deviceId]?.attributes?.['web.reportColor'] || theme.palette.geometry.main,
-            width: mapLineWidth,
-            opacity: mapLineOpacity,
+            color: devices[deviceId].attributes['web.reportColor'] || theme.palette.colors.geometry,
           },
         })),
       });
     }
-  }, [
-    theme,
-    type,
-    devices,
-    selectedDeviceId,
-    history,
-    deviceIds,
-    id,
-    mapLineOpacity,
-    mapLineWidth,
-  ]);
+  }, [theme, type, devices, selectedDeviceId, history]);
 
   return null;
 };

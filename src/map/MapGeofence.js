@@ -1,6 +1,6 @@
 import { useId, useEffect } from 'react';
 import { useSelector } from 'react-redux';
-import { useTheme } from '@mui/material/styles';
+import { useTheme } from '@mui/styles';
 import { map } from './core/MapView';
 import { findFonts, geofenceToFeature } from './core/mapUtil';
 import { useAttributePreference } from '../common/util/preferences';
@@ -27,7 +27,10 @@ const MapGeofence = () => {
         source: id,
         id: 'geofences-fill',
         type: 'fill',
-        filter: ['all', ['==', '$type', 'Polygon']],
+        filter: [
+          'all',
+          ['==', '$type', 'Polygon'],
+        ],
         paint: {
           'fill-color': ['get', 'color'],
           'fill-outline-color': ['get', 'color'],
@@ -40,8 +43,7 @@ const MapGeofence = () => {
         type: 'line',
         paint: {
           'line-color': ['get', 'color'],
-          'line-width': ['get', 'width'],
-          'line-opacity': ['get', 'opacity'],
+          'line-width': 2,
         },
       });
       map.addLayer({
@@ -75,18 +77,16 @@ const MapGeofence = () => {
       };
     }
     return () => {};
-  }, [mapGeofences, id]);
+  }, [mapGeofences]);
 
   useEffect(() => {
     if (mapGeofences) {
-      map.getSource(id)?.setData({
+      map.getSource(id).setData({
         type: 'FeatureCollection',
-        features: Object.values(geofences)
-          .filter((geofence) => !geofence.attributes.hide)
-          .map((geofence) => geofenceToFeature(theme, geofence)),
+        features: Object.values(geofences).map((geofence) => geofenceToFeature(theme, geofence)),
       });
     }
-  }, [mapGeofences, geofences, id, theme]);
+  }, [mapGeofences, geofences]);
 
   return null;
 };
