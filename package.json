@@ -13,7 +13,7 @@
     "@mui/styles": "^5.10.15",
     "@reduxjs/toolkit": "^1.9.0",
     "@tmcw/togeojson": "^5.5.0",
-    "@turf/circle": "^6.5.0",
+    "@turf/circle": "^7.3.5",
     "@turf/turf": "^6.5.0",
     "jwt-decode": "^3.1.2",
     "mapbox-gl": "^1.13.2",
